@@ -1,0 +1,71 @@
+---
+import { Menu, X } from '@lucide/astro';
+import Logo from './Logo.astro';
+import { links, nav } from '../content/site';
+---
+<header class="sticky top-0 z-40 bg-paper">
+  <div class="flex items-center justify-between gap-2 px-4 py-4 sm:px-5 lg:px-14">
+    <Logo />
+    <nav aria-label="Primary" class="hidden md:block">
+      <ul class="flex gap-3 lg:gap-6">
+        {nav.map((item) => (
+          <li>
+            <a href={`/#${item.id}`} data-spy={item.id}
+              class="label flex min-h-11 items-center px-1 underline-offset-8 decoration-2 decoration-accent-bright hover:underline aria-[current]:underline">{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href={links.tel} class="btn btn-primary px-4! md:hidden!">Talk to Us</a>
+      <a href="/#contact" class="btn btn-primary hidden! md:inline-flex!">Talk to Us</a>
+      <button type="button" id="menu-open" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false"
+        class="grid size-11 place-items-center rounded-full bg-ink text-white md:hidden">
+        <Menu size={20} aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="menu" aria-label="Menu" class="m-0 h-dvh max-h-none w-full max-w-none bg-paper p-5 text-ink">
+  <div class="flex justify-end">
+    <form method="dialog">
+      <button aria-label="Close menu" class="grid size-11 place-items-center rounded-full bg-ink text-white">
+        <X size={20} aria-hidden="true" />
+      </button>
+    </form>
+  </div>
+  <nav aria-label="Mobile">
+    <ul class="mt-6">
+      {nav.map((item) => (
+        <li class="border-b border-ink/12"><a href={`/#${item.id}`} class="h3 block py-5">{item.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</dialog>
+
+<script>
+  // Native <dialog> gives focus trapping and Esc to close.
+  const menu = document.querySelector<HTMLDialogElement>('#menu')!;
+  const open = document.querySelector<HTMLButtonElement>('#menu-open')!;
+  open.addEventListener('click', () => {
+    menu.showModal();
+    open.setAttribute('aria-expanded', 'true');
+  });
+  menu.addEventListener('close', () => open.setAttribute('aria-expanded', 'false'));
+  menu.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.close();
+  });
+
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const link = document.querySelector(`[data-spy="${entry.target.id}"]`);
+        if (entry.isIntersecting) link?.setAttribute('aria-current', 'location');
+        else link?.removeAttribute('aria-current');
+      }
+    },
+    { rootMargin: '-40% 0px -55% 0px' },
+  );
+  for (const section of document.querySelectorAll('main section[id]')) spy.observe(section);
+</script>

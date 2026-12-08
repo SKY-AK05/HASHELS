@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Bento from '../components/Bento.astro';
+import QuickHelp from '../components/QuickHelp.astro';
+import About from '../components/About.astro';
+import Services from '../components/Services.astro';
+import Partners from '../components/Partners.astro';
+import Team from '../components/Team.astro';
+import Contact from '../components/Contact.astro';
+import { jsonLd } from '../lib/seo';
+---
+<BaseLayout
+  title="Hashels Enterprises | Flight Booking, Insurance, Investments & Gratuity Valuation in Navi Mumbai"
+  description="Hashels Enterprises, Nerul, Navi Mumbai: flight booking, gratuity and leave valuation, investments, insurance, research and business support."
+  jsonLd={jsonLd}
+>
+  <Hero />
+  <Bento />
+  <QuickHelp />
+  <About />
+  <Services />
+  <Partners />
+  <Team />
+  <Contact />
+</BaseLayout>

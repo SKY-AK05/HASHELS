@@ -1,0 +1,55 @@
+---
+import { Mail, MapPin, MessageCircle, Phone } from '@lucide/astro';
+import EnquiryForm from './EnquiryForm.astro';
+import { company, contact, links } from '../content/site';
+
+const round = 'grid size-11 flex-none place-items-center rounded-full bg-white text-ink';
+const link = 'inline-flex min-h-11 items-center underline underline-offset-4';
+---
+<section id="contact" class="section card bg-ink text-white p-5! lg:p-10!" aria-labelledby="contact-title">
+  <div class="mb-8 grid gap-4 lg:mb-10 lg:grid-cols-12 lg:items-end lg:gap-10">
+    <h2 id="contact-title" class="h2 lg:col-span-5">How can we <em>help</em> you?</h2>
+    <p class="body-lg lg:col-span-7">{contact.intro}</p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+    <div class="min-w-0 lg:col-span-5">
+      <p class="label">{contact.cta}</p>
+
+      <div class="mt-4 divide-y divide-white/20 border-y border-white/20 break-words">
+        <div class="flex gap-4 py-5">
+          <a href={links.tel} aria-label={`Call ${company.proprietor.name}`} class={round}><Phone size={20} aria-hidden="true" /></a>
+          <div class="min-w-0">
+            <h3 class="font-bold">Proprietor</h3>
+            <p>{company.proprietor.name}</p>
+            <p>Email: <a class={link} href={`mailto:${company.proprietor.email}`}>{company.proprietor.email}</a></p>
+            <p>Contact: <a class={link} href={links.tel}>{company.proprietor.phoneDisplay}</a></p>
+            <p><a class={`${link} gap-2`} href={links.whatsapp} target="_blank" rel="noopener"><MessageCircle size={16} aria-hidden="true" />WhatsApp</a></p>
+          </div>
+        </div>
+        <div class="flex gap-4 py-5">
+          <a href={`mailto:${company.enquiryEmail}`} aria-label="Email the enquiry desk" class={round}><Mail size={20} aria-hidden="true" /></a>
+          <div class="min-w-0">
+            <h3 class="font-bold">Enquiry</h3>
+            <p>{contact.enquiryServices}</p>
+            <p>Email: <a class={link} href={`mailto:${company.enquiryEmail}`}>{company.enquiryEmail}</a></p>
+          </div>
+        </div>
+        <div class="flex gap-4 py-5">
+          <a href={links.maps} aria-label="Open the address in Google Maps" target="_blank" rel="noopener" class={round}><MapPin size={20} aria-hidden="true" /></a>
+          <div class="min-w-0">
+            <h3 class="font-bold">Address</h3>
+            <address class="not-italic">
+              {company.address.street}.<br />{company.address.locality}, {company.address.region} – {company.address.postalCode}
+            </address>
+            <a class={link} href={links.maps} target="_blank" rel="noopener">Get directions</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="min-w-0 rounded-3xl bg-white p-5 text-ink sm:p-8 lg:col-span-7">
+      <EnquiryForm />
+    </div>
+  </div>
+</section>

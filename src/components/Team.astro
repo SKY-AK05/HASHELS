@@ -1,0 +1,21 @@
+---
+import { team } from '../content/site';
+const tints = ['bg-card-lilac', 'bg-card-sand'];
+---
+<section id="team" class="section text-center" aria-labelledby="team-title">
+  <p class="label text-ink-muted">{team.eyebrow}</p>
+  <h2 id="team-title" class="h2 mt-4">The <em>people</em> behind your support.</h2>
+  <p class="body-lg mx-auto mt-4 max-w-[60ch] text-ink-muted">{team.intro}</p>
+  <ul class="mx-auto mt-10 grid max-w-3xl gap-6 text-left sm:grid-cols-2">
+    {team.members.map((m, i) => (
+      <li class="card bg-white" data-reveal>
+        <span aria-hidden="true" class={`grid size-16 place-items-center rounded-full text-lg font-bold ${tints[i % tints.length]}`}>
+          {m.name.split(' ').map((w) => w[0]).join('')}
+        </span>
+        <h3 class="h3 mt-6">{m.name}</h3>
+        <p class="label mt-2">{m.role}</p>
+        <p class="mt-3 text-ink-muted">{m.text}</p>
+      </li>
+    ))}
+  </ul>
+</section>

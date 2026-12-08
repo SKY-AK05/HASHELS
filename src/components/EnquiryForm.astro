@@ -1,0 +1,121 @@
+---
+import { company, links, PHONE_PATTERN, SERVICE_OPTIONS } from '../content/site';
+
+// Dev falls back to Cloudflare's always-pass test key; production must set the real one.
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '');
+const label = 'grid content-start gap-1.5 text-sm font-semibold';
+---
+<noscript>
+  <style>#enquiry { display: none; }</style>
+  <p>
+    The enquiry form needs JavaScript. Call <a class="underline" href={links.tel}>{company.proprietor.phoneDisplay}</a>
+    or <a class="underline" href={links.whatsapp}>message us on WhatsApp</a>.
+  </p>
+</noscript>
+
+<form id="enquiry" method="post" action="/api/enquiry.php" data-phone={company.proprietor.phoneDisplay} class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:h-full lg:grid-rows-[auto_auto_1fr]">
+  <label class={label}>
+    Name *
+    <input class="field" name="name" required minlength="2" maxlength="80" autocomplete="name" />
+  </label>
+  <label class={label}>
+    Phone *
+    <input class="field" name="phone" type="tel" required maxlength="18" autocomplete="tel"
+      pattern={PHONE_PATTERN} title="Enter a valid Indian mobile number" />
+  </label>
+  <label class={label}>
+    Email
+    <input class="field" name="email" type="email" maxlength="120" autocomplete="email" />
+  </label>
+  <label class={label}>
+    Service of interest *
+    <select class="field" name="service" required>
+      <option value="">Select a service</option>
+      {SERVICE_OPTIONS.map((o) => <option>{o}</option>)}
+    </select>
+  </label>
+  <label class="grid grid-rows-[auto_1fr] gap-1.5 text-sm font-semibold sm:col-span-2">
+    Message
+    <textarea class="field" name="message" rows="4" maxlength="2000"></textarea>
+  </label>
+
+  <div class="absolute -left-[9999px]" aria-hidden="true">
+    <label>Company website <input name="company_website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <label class="flex min-h-11 gap-3 text-sm sm:col-span-2">
+    <input type="checkbox" name="consent" required class="mt-0.5 size-6 flex-none accent-ink" />
+    <span>I agree to Hashels Enterprises using these details to respond to my enquiry, as described in the <a href="/privacy" class="underline">Privacy Policy</a>. *</span>
+  </label>
+
+  <div class="cf-turnstile empty:hidden sm:col-span-2" data-sitekey={siteKey} data-appearance="interaction-only"></div>
+
+  <button type="submit" class="btn btn-primary w-full sm:col-span-2">Send enquiry</button>
+  <p id="enquiry-status" role="status" aria-live="polite" class="font-semibold sm:col-span-2"></p>
+</form>
+
+<script>
+  declare global {
+    interface Window { turnstile?: { reset(): void } }
+  }
+  const form = document.querySelector<HTMLFormElement>('#enquiry');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('#enquiry-status')!;
+    const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    const fallback = `Please call ${form.dataset.phone} or message us on WhatsApp.`;
+
+    // Load Turnstile only when the form is close, to keep the first load light.
+    let loaded = false;
+    const loadTurnstile = () => {
+      if (loaded) return;
+      loaded = true;
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      script.async = true;
+      script.onerror = () => { loaded = false; script.remove(); };
+      document.head.append(script);
+    };
+    new IntersectionObserver((entries, io) => {
+      if (entries.some((e) => e.isIntersecting)) { loadTurnstile(); io.disconnect(); }
+    }, { rootMargin: '600px' }).observe(form);
+    form.addEventListener('focusin', loadTurnstile);
+
+    // Service chips and "Enquire" buttons pre-select the dropdown; the href does the scrolling.
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as Element).closest<HTMLElement>('[data-service]');
+      if (trigger) form.querySelector('select')!.value = trigger.dataset.service!;
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      for (const el of form.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
+      const data = new FormData(form);
+      if (!data.get('cf-turnstile-response')) {
+        loadTurnstile();
+        status.textContent = `Still running the spam check. Try again in a moment. ${fallback}`;
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      try {
+        const response = await fetch(form.action, { method: 'POST', body: data });
+        const result: { ok: boolean; errors?: Record<string, string[]> } = await response.json();
+        if (result.ok) {
+          form.reset();
+          status.textContent = 'Thank you. Your enquiry has been sent and we will be in touch.';
+        } else if (result.errors) {
+          const fields = Object.keys(result.errors);
+          for (const name of fields) form.querySelector(`[name="${name}"]`)?.setAttribute('aria-invalid', 'true');
+          status.textContent = `Please check: ${fields.join(', ')}.`;
+        } else {
+          status.textContent = `Your enquiry could not be sent. ${fallback}`;
+        }
+      } catch {
+        status.textContent = `Your enquiry could not be sent. ${fallback}`;
+      } finally {
+        button.disabled = false;
+        window.turnstile?.reset(); // tokens are single-use
+      }
+    });
+  }
+</script>

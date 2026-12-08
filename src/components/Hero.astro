@@ -1,0 +1,38 @@
+---
+import { Plane } from '@lucide/astro';
+import { company, hero, partners } from '../content/site';
+
+const initials = partners.slice(0, 3).map((p) => p.split(' ').map((w) => w[0]).join('').slice(0, 2));
+const tints = ['bg-card-lilac', 'bg-card-mist', 'bg-card-sand'];
+---
+<section id="hero" class="pt-10 text-center lg:pt-16">
+  <p class="label text-ink-muted">{hero.eyebrow}</p>
+  <h1 class="mx-auto mt-6 max-w-[11em] text-[clamp(3rem,8.75vw,7rem)] leading-[.95] font-bold tracking-[-.03em]">
+    {hero.title.map(([word, serif], i) => (
+      <>
+        <span class="word" style={`--i:${i}`}>{serif ? <em class="pr-[.05em]">{word}</em> : word}</span>{' '}
+        {i === 2 && (
+          <a href="#contact" aria-label="Enquire" class="sticker mx-1 hidden! h-26! w-24! rounded-sticker! align-middle sm:inline-grid!">
+            <span class="label grid justify-items-center gap-2">
+              <Plane size={28} stroke-width={1.75} aria-hidden="true" />
+              Enquire
+            </span>
+          </a>
+        )}
+      </>
+    ))}
+  </h1>
+
+  <div aria-hidden="true" class="mt-6 flex justify-center">
+    <span class="grid size-14 place-items-center rounded-full bg-ink text-sm font-bold text-white ring-3 ring-paper">{company.established}</span>
+    {initials.map((text, i) => (
+      <span class={`-ml-3 grid size-14 place-items-center rounded-full text-sm font-bold ring-3 ring-paper ${tints[i]}`}>{text}</span>
+    ))}
+  </div>
+
+  <p class="body-lg mx-auto mt-8 max-w-[60ch] text-ink-muted">{hero.sub}</p>
+  <div class="mt-8 flex flex-wrap justify-center gap-3">
+    <a href="#services" class="btn btn-primary">{hero.primary}</a>
+    <a href="#contact" class="btn btn-secondary">{hero.secondary}</a>
+  </div>
+</section>

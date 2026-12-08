@@ -1,0 +1,26 @@
+---
+import { Check } from '@lucide/astro';
+import { about } from '../content/site';
+---
+<section id="about" class="section" aria-labelledby="about-title">
+  <p class="label text-ink-muted">{about.eyebrow}</p>
+  <div class="mt-4 grid gap-8 lg:grid-cols-2">
+    <h2 id="about-title" class="h2">A <em>trusted</em> connection to the solutions you need.</h2>
+    <p class="body-lg">{about.body}</p>
+  </div>
+
+  <ul class="label mt-10 flex flex-wrap gap-x-8 gap-y-3 border-y border-ink/12 py-5">
+    {about.trust.map((t) => <li>{t}</li>)}
+  </ul>
+
+  <h3 class="h3 mt-12">{about.whyTitle}</h3>
+  <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    {about.why.map((item) => (
+      <li class="card bg-white" data-reveal>
+        <span class="grid size-10 place-items-center rounded-full bg-ink text-white"><Check size={20} aria-hidden="true" /></span>
+        <h4 class="mt-6 font-bold">{item.title}</h4>
+        <p class="mt-2 text-ink-muted">{item.text}</p>
+      </li>
+    ))}
+  </ul>
+</section>

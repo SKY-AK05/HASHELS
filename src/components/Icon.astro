@@ -1,0 +1,19 @@
+---
+import { Briefcase, Calculator, Plane, Search, ShieldCheck, TrendingUp } from '@lucide/astro';
+
+const icons = {
+  briefcase: Briefcase,
+  calculator: Calculator,
+  plane: Plane,
+  search: Search,
+  'shield-check': ShieldCheck,
+  'trending-up': TrendingUp,
+};
+interface Props {
+  name: keyof typeof icons;
+  size?: number;
+}
+const { name, size = 20 } = Astro.props;
+const Glyph = icons[name];
+---
+<Glyph size={size} stroke-width={1.75} aria-hidden="true" />

@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { servicesSection } from '../content/site';
+---
+<BaseLayout title="Disclaimer | Hashels Enterprises" description="Important information about the regulated financial, insurance and valuation services facilitated by Hashels Enterprises.">
+  <div class="legal py-12">
+    <h1><em>Disclaimer</em></h1>
+    <p>{servicesSection.note}</p>
+
+    <h2>Our role</h2>
+    <p>Hashels Enterprises is not itself the issuer of any investment product and is not an insurer. Products are issued by the respective providers and are subject to their terms and conditions.</p>
+
+    <h2>Investments</h2>
+    <p>Mutual fund investments are subject to market risks. Read all scheme-related documents carefully before investing. Past performance is not indicative of future results.</p>
+
+    <h2>Insurance</h2>
+    <p>Insurance is the subject matter of solicitation, through licensed insurance brokers. Read the policy wording and sales brochure carefully before concluding a sale.</p>
+
+    <h2>No advice</h2>
+    <p>Content on this website is general information. It is not financial, investment, insurance, legal, tax or actuarial advice.</p>
+
+    <h2>Names of other organizations</h2>
+    <p>Partner names belong to their respective owners.</p>
+  </div>
+</BaseLayout>

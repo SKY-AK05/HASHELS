@@ -1,0 +1,12 @@
+---
+import { company, partners, partnersSection } from '../content/site';
+---
+<section id="partners" class="section text-center" aria-labelledby="partners-title">
+  <p class="label text-ink-muted">{partnersSection.eyebrow}</p>
+  <h2 id="partners-title" class="h2 mt-4">Strong partnerships. <em>More</em> solutions.</h2>
+  <p class="body-lg mx-auto mt-4 max-w-[60ch] text-ink-muted">{partnersSection.intro}</p>
+  <ul class="mt-10 flex flex-wrap justify-center gap-3">
+    {partners.map((name) => <li class="chip min-h-14! px-6! text-lg! font-semibold!">{name}</li>)}
+  </ul>
+  <p class="label mt-8">Parent Company: {company.parent}</p>
+</section>

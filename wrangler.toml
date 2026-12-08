@@ -1,0 +1,4 @@
+name = "hashels"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+# Set in Pages > Settings > Variables: RESEND_API_KEY, TURNSTILE_SECRET_KEY, PUBLIC_TURNSTILE_SITE_KEY, ENQUIRY_TO

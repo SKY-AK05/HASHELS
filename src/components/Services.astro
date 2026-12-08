@@ -1,0 +1,42 @@
+---
+import { ArrowUpRight, Info } from '@lucide/astro';
+import Icon from './Icon.astro';
+import { services, servicesSection, type Service } from '../content/site';
+
+const layout: Record<Service['id'], string> = {
+  travel: 'bg-card-mist lg:col-span-4',
+  valuation: 'bg-card-lilac lg:col-span-8',
+  investments: 'bg-card-sand lg:col-span-8',
+  insurance: 'bg-card-sage lg:col-span-4',
+  marketing: 'bg-card-mist sm:col-span-2 lg:col-span-12',
+};
+---
+<section id="services" class="section" aria-labelledby="services-title">
+  <p class="label text-ink-muted">{servicesSection.eyebrow}</p>
+  <h2 id="services-title" class="h2 mt-4">Solutions under <em>one roof</em>.</h2>
+  <p class="body-lg mt-4 text-ink-muted">{servicesSection.intro}</p>
+
+  <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-12">
+    {services.map((s) => (
+      <article id={`service-${s.id}`} class={`card flex min-h-[300px] flex-col ${layout[s.id]}`} data-reveal>
+        <div class="flex items-start justify-between gap-3">
+          <span class="sticker"><Icon name={s.icon} size={28} /></span>
+          <a href="#contact" data-service={s.formValue} class="btn btn-dark min-h-11! px-5!">
+            Enquire<span class="sr-only"> about {s.title}</span><ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+        <div class="mt-auto pt-8">
+          <h3 class="h3">{s.title}</h3>
+          <p class="mt-2 max-w-[55ch]">{s.description}</p>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {s.items.map((item) => <li class="rounded-full bg-white px-4 py-1.5 text-sm font-medium">{item}</li>)}
+          </ul>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <p class="mt-6 flex gap-3 text-ink-muted">
+    <Info size={20} aria-hidden="true" class="mt-0.5 flex-none" />{servicesSection.note}
+  </p>
+</section>
