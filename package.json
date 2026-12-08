@@ -8,23 +8,19 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "zip": "pnpm build && node scripts/package.mjs",
-    "preview": "wrangler pages dev dist",
-    "test": "node --experimental-strip-types --test tests/enquiry.test.ts"
+    "zip": "pnpm build && node scripts/package.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild",
-      "sharp",
-      "workerd"
+      "sharp"
     ]
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@lucide/astro": "^1.89.0",
-    "astro": "^5",
-    "zod": "^4.6.7"
+    "astro": "^5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -32,7 +28,6 @@
     "@tailwindcss/vite": "^4",
     "@types/node": "^22",
     "tailwindcss": "^4",
-    "typescript": "^5",
-    "wrangler": "^4.171.1"
+    "typescript": "^5"
   }
 }

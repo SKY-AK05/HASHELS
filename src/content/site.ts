@@ -137,5 +137,5 @@ export const team = {
   ],
 };
 
-// Used by the browser's pattern attribute and the server schema. The browser needs the hyphen escaped.
+// The browser needs the hyphen escaped. public/api/enquiry.php has the same rule.
 export const PHONE_PATTERN = String.raw`(\+91[\s\-]?|0)?[6-9]\d{4}[\s\-]?\d{5}`;

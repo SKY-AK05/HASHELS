@@ -22,12 +22,15 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
       - run: pnpm build
-        env:
-          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
-      - name: Stop if the form would not work
-        run: grep -q 'data-sitekey="[^"]' dist/index.html
+      - name: Test the enquiry form
+        run: |
+          php -d sendmail_path=/bin/true -S 127.0.0.1:8000 -t dist >/dev/null 2>&1 &
+          sleep 2
+          post() { curl -s -o /dev/null -w '%{http_code}' "$@" http://127.0.0.1:8000/api/enquiry.php; }
+          test "$(post -d company_website=spam)" = 200
+          test "$(post -d name=a)" = 400
+          test "$(post -d 'name=Test&phone=9876543210&service=Insurance&consent=on')" = 200
       # No --delete: files already on the server are never removed.
       - name: Upload over encrypted FTP
         env:
@@ -36,4 +39,4 @@ jobs:
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; mirror -R --exclude-glob _headers dist/ public_html/; quit"
+          lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; mirror -R dist/ public_html/; quit"

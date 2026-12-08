@@ -2,6 +2,8 @@
 
 Technical specification for the requirements in [PRD.md](PRD.md).
 
+> **Changed after this draft:** the site is hosted on BigRock (cPanel). The form posts to `public/api/enquiry.php` with a honeypot only, and `.github/workflows/deploy.yml` tests and deploys it. Ignore the Cloudflare, Turnstile, Resend and Zod parts below.
+
 | | |
 |---|---|
 | **Status** | Draft v1 |

@@ -1,8 +1,6 @@
 ---
 import { company, links, PHONE_PATTERN, SERVICE_OPTIONS } from '../content/site';
 
-// Dev falls back to Cloudflare's always-pass test key; production must set the real one.
-const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '');
 const label = 'grid content-start gap-1.5 text-sm font-semibold';
 ---
 <noscript>
@@ -48,37 +46,16 @@ const label = 'grid content-start gap-1.5 text-sm font-semibold';
     <span>I agree to Hashels Enterprises using these details to respond to my enquiry, as described in the <a href="/privacy" class="underline">Privacy Policy</a>. *</span>
   </label>
 
-  <div class="cf-turnstile empty:hidden sm:col-span-2" data-sitekey={siteKey} data-appearance="interaction-only"></div>
-
   <button type="submit" class="btn btn-primary w-full sm:col-span-2">Send enquiry</button>
   <p id="enquiry-status" role="status" aria-live="polite" class="font-semibold sm:col-span-2"></p>
 </form>
 
 <script>
-  declare global {
-    interface Window { turnstile?: { reset(): void } }
-  }
   const form = document.querySelector<HTMLFormElement>('#enquiry');
   if (form) {
     const status = form.querySelector<HTMLElement>('#enquiry-status')!;
     const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
     const fallback = `Please call ${form.dataset.phone} or message us on WhatsApp.`;
-
-    // Load Turnstile only when the form is close, to keep the first load light.
-    let loaded = false;
-    const loadTurnstile = () => {
-      if (loaded) return;
-      loaded = true;
-      const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-      script.async = true;
-      script.onerror = () => { loaded = false; script.remove(); };
-      document.head.append(script);
-    };
-    new IntersectionObserver((entries, io) => {
-      if (entries.some((e) => e.isIntersecting)) { loadTurnstile(); io.disconnect(); }
-    }, { rootMargin: '600px' }).observe(form);
-    form.addEventListener('focusin', loadTurnstile);
 
     // Service chips and "Enquire" buttons pre-select the dropdown; the href does the scrolling.
     document.addEventListener('click', (e) => {
@@ -90,11 +67,6 @@ const label = 'grid content-start gap-1.5 text-sm font-semibold';
       e.preventDefault();
       for (const el of form.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
       const data = new FormData(form);
-      if (!data.get('cf-turnstile-response')) {
-        loadTurnstile();
-        status.textContent = `Still running the spam check. Try again in a moment. ${fallback}`;
-        return;
-      }
       button.disabled = true;
       status.textContent = 'Sending…';
       try {
@@ -114,7 +86,6 @@ const label = 'grid content-start gap-1.5 text-sm font-semibold';
         status.textContent = `Your enquiry could not be sent. ${fallback}`;
       } finally {
         button.disabled = false;
-        window.turnstile?.reset(); // tokens are single-use
       }
     });
   }
