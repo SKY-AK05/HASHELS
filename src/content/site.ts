@@ -19,7 +19,7 @@ export const company = {
 
 export const links = {
   tel: `tel:${company.proprietor.phone}`,
-  whatsapp: `https://wa.me/${company.proprietor.phone.slice(1)}`,
+  whatsapp: 'https://wa.me/919920470751',
   maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${company.address.street}, ${company.address.locality}, ${company.address.region} ${company.address.postalCode}`,
   )}`,
